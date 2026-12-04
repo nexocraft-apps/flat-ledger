@@ -1,0 +1,196 @@
+<div class="dashboard-layout">
+  <main class="main-content">
+    <div class="page-content">
+      <header class="dashboard-header">
+        <a class="brand" routerLink="/" aria-label="FlatLedger dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M7 25V12.5L16 6l9 6.5V25H7Z" />
+              <path d="M12 25v-7h8v7M11 13h.01M16 13h.01M21 13h.01" />
+            </svg>
+          </span>
+          <span>FlatLedger</span>
+        </a>
+        <a class="treasurer-link" routerLink="/sign-in">Treasurer sign in</a>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <span class="eyebrow">COMMUNITY LEDGER</span>
+          <h1>Monthly overview</h1>
+          <p>Maintenance contributions recorded for the community.</p>
+        </div>
+        <label class="month-select">
+          <span>Billing month</span>
+          <select
+            aria-label="Select billing month"
+            [value]="selectedMonthKey()"
+            [disabled]="loading() || months().length === 0"
+            (change)="onMonthChange($event)"
+          >
+            @for (month of months(); track month.monthKey) {
+              <option [value]="month.monthKey">{{ month.label }}</option>
+            }
+            @if (months().length === 0) {
+              <option value="">No billing months</option>
+            }
+          </select>
+        </label>
+      </section>
+
+      @if (errorMessage()) {
+        <div class="error-banner" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <section class="summary-grid" aria-label="Monthly payment summary">
+        <article class="summary-card summary-card--collected">
+          <div class="summary-topline">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M4 10.5 8 14l8-8" />
+                <circle cx="10" cy="10" r="7.25" />
+              </svg>
+            </span>
+            <span class="summary-label">Total collected</span>
+          </div>
+          @if (loading() || paymentsLoading() || !ledgerReady()) {
+            <strong class="summary-value">—</strong>
+          } @else {
+            <strong class="summary-value">{{
+              totalCollected() | currency: 'INR' : 'symbol' : '1.0-0'
+            }}</strong>
+          }
+          <span class="summary-caption">
+            {{ paidCount() }} {{ paidCount() === 1 ? 'flat has' : 'flats have' }} paid
+          </span>
+        </article>
+
+        <article class="summary-card summary-card--due">
+          <div class="summary-topline">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M10 3 18 17H2L10 3Z" />
+                <path d="M10 8v4M10 14.5h.01" />
+              </svg>
+            </span>
+            <span class="summary-label">Yet to pay</span>
+          </div>
+          @if (loading() || paymentsLoading() || !ledgerReady()) {
+            <strong class="summary-value">—</strong>
+          } @else {
+            <strong class="summary-value">{{
+              yetToPayTotal() | currency: 'INR' : 'symbol' : '1.0-0'
+            }}</strong>
+          }
+          <span class="summary-caption">
+            {{ yetToPayCount() }} {{ yetToPayCount() === 1 ? 'flat' : 'flats' }} outstanding
+          </span>
+        </article>
+      </section>
+
+      <section class="ledger-panel" aria-labelledby="ledger-heading">
+        <div class="ledger-heading">
+          <div>
+            <div class="ledger-title-line">
+              <h2 id="ledger-heading">Flat-wise ledger</h2>
+              @if (selectedMonth(); as month) {
+                <span class="month-chip">{{ month.label }}</span>
+              }
+            </div>
+            <p>Active flats and recorded payments for this month.</p>
+          </div>
+          <label class="search-box">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="8.75" cy="8.75" r="5.75" />
+              <path d="m13 13 4 4" />
+            </svg>
+            <input
+              type="search"
+              placeholder="Search flat or status"
+              aria-label="Search flat or status"
+              [value]="searchTerm()"
+              (input)="onSearchChange($event)"
+            />
+          </label>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Flat</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="numeric-cell">Amount</th>
+                <th scope="col">Transaction date</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (loading() || paymentsLoading()) {
+                <tr>
+                  <td class="table-message" colspan="4">
+                    <span class="loading-indicator"></span>
+                    Loading {{ selectedMonth()?.label || 'monthly' }} ledger…
+                  </td>
+                </tr>
+              } @else if (!ledgerReady()) {
+                <tr>
+                  <td class="table-message empty-message" colspan="4">
+                    The ledger is unavailable. Refresh the page to try again.
+                  </td>
+                </tr>
+              } @else if (visibleRows().length === 0) {
+                <tr>
+                  <td class="table-message empty-message" colspan="4">
+                    @if (searchTerm()) {
+                      No flats match “{{ searchTerm() }}”.
+                    } @else if (months().length === 0) {
+                      No billing months have been set up yet.
+                    } @else if (!selectedMonthKey()) {
+                      Select a billing month to view the ledger.
+                    } @else if (rows().length === 0) {
+                      No active flats found.
+                    } @else {
+                      No ledger entries match this month.
+                    }
+                  </td>
+                </tr>
+              } @else {
+                @for (row of visibleRows(); track row.flat.id || row.flat.flatNumber) {
+                  <tr>
+                    <td>
+                      <div class="flat-number">
+                        <strong>{{ row.flat.flatNumber }}</strong>
+                      </div>
+                    </td>
+                    <td>
+                      <span
+                        class="status-pill"
+                        [class]="'status-pill status--' + statusClass(row.status)"
+                      >
+                        <span class="status-dot"></span>
+                        {{ row.status }}
+                      </span>
+                    </td>
+                    <td class="numeric-cell amount-cell">
+                      {{ row.amount | currency: 'INR' : 'symbol' : '1.0-0' }}
+                    </td>
+                    <td>{{ row.payment?.transactionDate || '—' }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="ledger-footer">
+          <span>
+            Showing <strong>{{ visibleRows().length }}</strong> of
+            <strong>{{ rows().length }}</strong> active flats
+          </span>
+        </footer>
+      </section>
+    </div>
+  </main>
+</div>

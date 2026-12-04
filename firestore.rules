@@ -1,0 +1,106 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isActiveTreasurer() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/treasurers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/treasurers/$(request.auth.uid)).data.isActive == true;
+    }
+
+    function isOpenMonth(monthKey) {
+      return exists(/databases/$(database)/documents/billingMonths/$(monthKey))
+        && get(/databases/$(database)/documents/billingMonths/$(monthKey)).data.status == 'open'
+        && get(/databases/$(database)/documents/billingMonths/$(monthKey)).data.isPublic == true;
+    }
+
+    function isActiveFlat(flatId, flatNumber) {
+      return exists(/databases/$(database)/documents/flats/$(flatId))
+        && get(/databases/$(database)/documents/flats/$(flatId)).data.isActive == true
+        && get(/databases/$(database)/documents/flats/$(flatId)).data.isPublic == true
+        && get(/databases/$(database)/documents/flats/$(flatId)).data.flatNumber == flatNumber;
+    }
+
+    function isValidPaymentEntry(paymentId) {
+      let data = request.resource.data;
+      return paymentId == data.monthKey + '_' + data.flatId
+        && data.keys().hasOnly([
+          'monthKey',
+          'flatId',
+          'flatNumber',
+          'amount',
+          'transactionDate',
+          'isPublic',
+          'createdAt',
+          'updatedAt',
+          'paymentMode'
+        ])
+        && data.keys().hasAll([
+          'monthKey',
+          'flatId',
+          'flatNumber',
+          'amount',
+          'transactionDate',
+          'isPublic',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.monthKey is string
+        && data.monthKey.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && data.flatId is string
+        && data.flatNumber is string
+        && data.amount is number
+        && data.amount > 0
+        && (!data.keys().hasAny(['paymentMode'])
+          || data.paymentMode in ['Online', 'Cash'])
+        && data.transactionDate is string
+        && data.transactionDate.matches(
+          '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+        )
+        && data.isPublic == true
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && isOpenMonth(data.monthKey)
+        && isActiveFlat(data.flatId, data.flatNumber);
+    }
+
+    match /billingMonths/{monthKey} {
+      allow read: if resource.data.isPublic == true;
+      allow write: if false;
+    }
+
+    match /flats/{flatId} {
+      allow read: if resource.data.isPublic == true;
+      allow write: if false;
+    }
+
+    match /payments/{paymentId} {
+      allow get: if resource == null
+        ? isActiveTreasurer()
+        : resource.data.isPublic == true;
+      allow list: if resource.data.isPublic == true;
+      allow create: if isActiveTreasurer() && isValidPaymentEntry(paymentId);
+      allow update: if isActiveTreasurer()
+        && resource.data.status in ['Submitted', 'Rejected']
+        && request.resource.data.monthKey == resource.data.monthKey
+        && request.resource.data.flatNumber == resource.data.flatNumber
+        && (!resource.data.keys().hasAny(['flatId'])
+          || request.resource.data.flatId == resource.data.flatId)
+        && isValidPaymentEntry(paymentId);
+      allow delete: if false;
+    }
+
+    match /treasurers/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

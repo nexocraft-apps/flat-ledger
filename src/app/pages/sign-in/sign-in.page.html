@@ -1,0 +1,87 @@
+<main class="sign-in-page">
+  <section class="welcome-panel" aria-label="About FlatLedger">
+    <a class="brand" routerLink="/" aria-label="FlatLedger home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M7 25V12.5L16 6l9 6.5V25H7Z" />
+          <path d="M12 25v-7h8v7M11 13h.01M16 13h.01M21 13h.01" />
+        </svg>
+      </span>
+      <span>FlatLedger</span>
+    </a>
+
+    <div class="welcome-copy">
+      <span class="eyebrow">YOUR COMMUNITY, IN BALANCE</span>
+      <h1>Maintenance made clear.</h1>
+      <p>
+        A simpler way to keep up with monthly contributions, payment proofs, and
+        your building's shared ledger.
+      </p>
+    </div>
+
+    <div class="welcome-footer">
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>Made for your community</span>
+    </div>
+  </section>
+
+  <section class="form-panel" aria-labelledby="sign-in-heading">
+    <div class="sign-in-card">
+      <div class="mobile-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M7 25V12.5L16 6l9 6.5V25H7Z" />
+            <path d="M12 25v-7h8v7M11 13h.01M16 13h.01M21 13h.01" />
+          </svg>
+        </span>
+        <span>FlatLedger</span>
+      </div>
+
+      <span class="eyebrow">TREASURER ACCESS</span>
+      <h2 id="sign-in-heading">Welcome back</h2>
+      <p class="form-intro">Sign in with the Google account authorized for treasurer access.</p>
+
+      @if (errorMessage()) {
+        <div class="form-error" role="alert">{{ errorMessage() }}</div>
+      }
+
+      <button
+        class="google-button"
+        type="button"
+        [disabled]="loading()"
+        (click)="signInWithGoogle()"
+      >
+        @if (loading()) {
+          <span class="button-spinner" aria-hidden="true"></span>
+          Signing in…
+        } @else {
+          <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path
+              fill="#EA4335"
+              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+            />
+            <path
+              fill="#4285F4"
+              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 3.13-2.27 5.78-4.79 7.57l7.73 6C44.38 38.12 46.98 31.95 46.98 24.55z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19z"
+            />
+            <path
+              fill="#34A853"
+              d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+            />
+          </svg>
+          Continue with Google
+        }
+      </button>
+
+      <p class="access-note">
+        Only authorized treasurers can record payments. Residents can view the community
+        dashboard without signing in.
+      </p>
+    </div>
+    <div class="legal-note">FlatLedger · Private community ledger</div>
+  </section>
+</main>

@@ -1,0 +1,133 @@
+<main class="treasurer-page">
+  <div class="treasurer-content">
+    <header class="treasurer-header">
+      <a class="brand" routerLink="/" aria-label="Return to community dashboard">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>FlatLedger</span>
+      </a>
+      <div class="header-actions">
+        <a class="back-link" routerLink="/">Public dashboard</a>
+        <button class="sign-out-button" type="button" [disabled]="signingOut()" (click)="signOut()">
+          {{ signingOut() ? 'Signing out…' : 'Sign out' }}
+        </button>
+      </div>
+    </header>
+
+    <section class="page-heading">
+      <span class="eyebrow">TREASURER WORKSPACE</span>
+      <h1>Record a payment</h1>
+      <p>Record maintenance payments received for active flats.</p>
+    </section>
+
+    @if (errorMessage()) {
+      <div class="message-banner" role="alert">{{ errorMessage() }}</div>
+    }
+
+    @if (successMessage()) {
+      <div class="message-banner message-banner--success" role="status">
+        {{ successMessage() }}
+      </div>
+    }
+
+    @if (loading()) {
+      <section class="panel loading-panel" aria-live="polite">
+        Loading billing months and flats…
+      </section>
+    } @else {
+      <section class="panel selection-panel">
+        <label class="field">
+          <span>Billing month</span>
+          <select
+            [value]="selectedMonthKey()"
+            [disabled]="saving() || openMonths().length === 0"
+            (change)="onMonthChange($event)"
+          >
+            @for (month of openMonths(); track month.monthKey) {
+              <option [value]="month.monthKey">{{ month.label }}</option>
+            }
+            @if (months().length === 0) {
+              <option value="">No billing months</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Flat</span>
+          <select
+            [value]="selectedFlatId()"
+            [disabled]="saving() || eligibleFlats().length === 0"
+            (change)="onFlatChange($event)"
+          >
+            <option value="">Select an unpaid flat</option>
+            @for (flat of eligibleFlats(); track flat.id) {
+              <option [value]="flat.id">{{ flat.flatNumber }}</option>
+            }
+          </select>
+        </label>
+
+        @if (eligibleFlats().length === 0 && selectedMonth()) {
+          <p class="empty-note">All active flats have a payment recorded for this month.</p>
+        }
+      </section>
+
+      @if (selectedFlat(); as flat) {
+        <section class="panel context-panel" aria-label="Selected payment context">
+          <div>
+            <span class="context-label">Flat</span>
+            <strong>{{ flat.flatNumber }}</strong>
+          </div>
+          <div>
+            <span class="context-label">Billing month</span>
+            <strong>{{ selectedMonth()?.label }}</strong>
+          </div>
+          <div>
+            <span class="context-label">Expected amount</span>
+            <strong>{{ expectedAmount() | currency: 'INR' : 'symbol' : '1.0-2' }}</strong>
+          </div>
+        </section>
+
+        <section class="panel form-panel">
+          <form [formGroup]="form" (ngSubmit)="recordPayment()" novalidate>
+            <div class="form-grid">
+              <label class="field">
+                <span>Amount received <b aria-hidden="true">*</b></span>
+                <div class="input-with-prefix">
+                  <span aria-hidden="true">₹</span>
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    formControlName="amount"
+                    inputmode="decimal"
+                    autocomplete="off"
+                  />
+                </div>
+                @if (form.controls.amount.touched && form.controls.amount.invalid) {
+                  <small class="field-error">Enter an amount greater than zero.</small>
+                }
+              </label>
+
+              <label class="field">
+                <span>Transaction date <b aria-hidden="true">*</b></span>
+                <input type="date" formControlName="transactionDate" />
+                @if (
+                  form.controls.transactionDate.touched && form.controls.transactionDate.invalid
+                ) {
+                  <small class="field-error">Enter a valid transaction date.</small>
+                }
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit" [disabled]="saving() || form.invalid">
+                {{ saving() ? 'Recording…' : 'Record payment' }}
+              </button>
+            </div>
+          </form>
+        </section>
+      } @else if (eligibleFlats().length > 0) {
+        <section class="panel prompt-panel">Choose a flat to enter the payment.</section>
+      }
+    }
+  </div>
+</main>

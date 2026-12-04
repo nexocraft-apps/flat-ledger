@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "import:flats": "node scripts/import-flats.mjs",
     "serve:ssr:flat-ledger": "node dist/flat-ledger/server/server.mjs"
   },
   "private": true,
@@ -21,6 +22,7 @@
     "@angular/router": "^22.3.0",
     "@angular/ssr": "^22.3.0",
     "express": "^5.1.0",
+    "firebase": "^13.4.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -31,6 +33,7 @@
     "@tailwindcss/postcss": "^4.1.12",
     "@types/express": "^5.0.1",
     "@types/node": "^22.12.0",
+    "firebase-admin": "^14.5.1",
     "jsdom": "^31.0.0",
     "postcss": "^8.5.3",
     "prettier": "^3.8.1",

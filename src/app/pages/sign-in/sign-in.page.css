@@ -1,0 +1,253 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #17243a;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+}
+
+.sign-in-page {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: minmax(320px, 0.9fr) minmax(420px, 1.1fr);
+  background: #fff;
+}
+
+.welcome-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+  padding: clamp(32px, 5vw, 72px);
+  color: #f7fafc;
+  background:
+    radial-gradient(ellipse at 18% 83%, rgb(31 161 128 / 22%), transparent 42%),
+    linear-gradient(150deg, #10243b 5%, #16364b 100%);
+}
+
+.brand,
+.mobile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 720;
+  letter-spacing: -0.5px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 9%);
+}
+
+.brand-mark svg {
+  width: 23px;
+  stroke: #8ce0bc;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.welcome-copy {
+  max-width: 510px;
+  margin-block: 80px;
+}
+
+.eyebrow {
+  display: block;
+  color: #329777;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.6px;
+}
+
+.welcome-panel .eyebrow {
+  color: #90d9bd;
+}
+
+.welcome-copy h1 {
+  max-width: 440px;
+  margin: 20px 0 18px;
+  font-size: clamp(42px, 5.2vw, 66px);
+  font-weight: 620;
+  letter-spacing: -3.4px;
+  line-height: 1.03;
+}
+
+.welcome-copy p {
+  max-width: 390px;
+  margin: 0;
+  color: #bdcbd5;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.welcome-footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #b7c8d1;
+  font-size: 13px;
+}
+
+.footer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #80d3ad;
+  box-shadow: 0 0 0 4px rgb(128 211 173 / 14%);
+}
+
+.form-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  background: #fff;
+}
+
+.sign-in-card {
+  width: min(100%, 410px);
+}
+
+.mobile-brand {
+  display: none;
+  margin-bottom: 48px;
+  color: #17243a;
+}
+
+.mobile-brand .brand-mark {
+  border-color: #dce8e4;
+  background: #edf7f2;
+}
+
+.mobile-brand .brand-mark svg {
+  stroke: #168260;
+}
+
+.sign-in-card h2 {
+  margin: 12px 0 8px;
+  color: #17243a;
+  font-size: 34px;
+  font-weight: 650;
+  letter-spacing: -1.5px;
+}
+
+.form-intro {
+  margin: 0 0 32px;
+  color: #738092;
+  font-size: 14px;
+}
+
+.form-error {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid #f0caca;
+  border-radius: 8px;
+  color: #9c3939;
+  background: #fff6f5;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.google-button {
+  display: flex;
+  width: 100%;
+  height: 49px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #dce3e9;
+  border-radius: 9px;
+  color: #334154;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.google-button:hover:not(:disabled) {
+  border-color: #c4cfd6;
+  background: #fafcfc;
+}
+
+.google-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.google-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.button-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #dce3e9;
+  border-top-color: #4285f4;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.access-note {
+  margin: 24px 0 0;
+  color: #8390a0;
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.legal-note {
+  margin-top: 64px;
+  color: #9aa5b1;
+  font-size: 11px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .sign-in-page {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-panel {
+    display: none;
+  }
+
+  .form-panel {
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 34px 24px;
+  }
+
+  .sign-in-card {
+    width: min(100%, 430px);
+    margin: auto;
+  }
+
+  .mobile-brand {
+    display: inline-flex;
+  }
+
+  .legal-note {
+    margin-top: 44px;
+    text-align: center;
+  }
+}
