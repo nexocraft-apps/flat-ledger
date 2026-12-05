@@ -36,6 +36,28 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+Local development and production use separate Firebase projects:
+
+- `npm start` / `ng serve` uses `flat-ledger-dev`.
+- `npm run build` uses production project `flat-ledger-c07ba`.
+
+Angular selects the Firebase configuration through build configurations; do not edit the project
+config manually when switching environments. The Firebase CLI aliases in `.firebaserc` are `dev`
+and `prod`, with `dev` as the safe default. Build with the matching Angular configuration before
+deploying Hosting, and always specify the target project:
+
+```bash
+npx ng build --configuration development
+firebase deploy --only hosting,firestore:rules --project dev
+
+npm run build
+firebase deploy --only hosting,firestore:rules --project prod
+```
+
+Set up Google sign-in, Firestore, and the `localhost` authorized domain in the development
+project. Add a development treasurer and test flats/billing months there; do not use production
+resident data for local tests.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
@@ -74,11 +96,16 @@ Create these documents in Firestore Console:
 - `treasurers/{firebase-auth-uid}`: `isActive: true`. Enable Google sign-in in Firebase
   Authentication first. Only the matching signed-in account can read this document.
 
-Treasurers add payments from `/treasurer`. New payment documents contain the month, flat, amount,
-mode, transaction date, and timestamps. The public dashboard can read those fields. Legacy payment
+Authorized treasurers sign in and record full monthly payments directly from the dashboard using
+the **Mark paid** action. New payment documents contain the month, flat, amount, and automatic
+creation/update timestamps; they do not store a transaction date or payment mode. Legacy payment
 records are not migrated automatically. Clean approved records of old private fields and mark them
 `isPublic: true` if they should appear in the ledger. Keep other legacy records private and review
 them before creating new payments for those flats.
+
+Treasurers can use **Mark unpaid** on a paid flat to permanently delete that month's payment
+record. The dashboard asks for confirmation first; this action does not preserve an audit history.
+Authorized treasurers can also export the selected month's complete active-flat ledger as a PDF.
 
 Before deploying, copy [firestore.rules](./firestore.rules) into the Firebase Console's Firestore
 Rules editor and publish them. These rules allow public reads only for documents marked

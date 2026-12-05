@@ -29,10 +29,10 @@ service cloud.firestore {
           'flatId',
           'flatNumber',
           'amount',
-          'transactionDate',
           'isPublic',
           'createdAt',
           'updatedAt',
+          'transactionDate',
           'paymentMode'
         ])
         && data.keys().hasAll([
@@ -40,7 +40,6 @@ service cloud.firestore {
           'flatId',
           'flatNumber',
           'amount',
-          'transactionDate',
           'isPublic',
           'createdAt',
           'updatedAt'
@@ -53,10 +52,11 @@ service cloud.firestore {
         && data.amount > 0
         && (!data.keys().hasAny(['paymentMode'])
           || data.paymentMode in ['Online', 'Cash'])
-        && data.transactionDate is string
-        && data.transactionDate.matches(
-          '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
-        )
+        && (!data.keys().hasAny(['transactionDate'])
+          || (data.transactionDate is string
+            && data.transactionDate.matches(
+              '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+            )))
         && data.isPublic == true
         && data.createdAt == request.time
         && data.updatedAt == request.time
@@ -87,7 +87,10 @@ service cloud.firestore {
         && (!resource.data.keys().hasAny(['flatId'])
           || request.resource.data.flatId == resource.data.flatId)
         && isValidPaymentEntry(paymentId);
-      allow delete: if false;
+      allow delete: if isActiveTreasurer()
+        && resource.data.isPublic == true
+        && resource.data.monthKey is string
+        && resource.data.flatNumber is string;
     }
 
     match /treasurers/{uid} {
