@@ -25,6 +25,12 @@
   margin-bottom: 30px;
 }
 
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -55,14 +61,44 @@
 }
 
 .treasurer-link {
+  padding: 0;
+  border: 0;
   color: #4a806b;
+  background: transparent;
+  cursor: pointer;
   font-size: 11px;
   font-weight: 650;
   text-decoration: none;
 }
 
-.treasurer-link:hover {
+.treasurer-link:hover:not(:disabled) {
   text-decoration: underline;
+}
+
+.treasurer-link:disabled {
+  cursor: wait;
+}
+
+.export-pdf-button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #d5e6dd;
+  border-radius: 7px;
+  color: #237b5c;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.export-pdf-button:hover:not(:disabled) {
+  background: #f2faf5;
+}
+
+.export-pdf-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .main-content {
@@ -141,6 +177,16 @@
   font-size: 12px;
 }
 
+.success-banner {
+  margin-bottom: 17px;
+  padding: 12px 14px;
+  border: 1px solid #d5eadd;
+  border-radius: 8px;
+  color: #237b5c;
+  background: #f2faf5;
+  font-size: 12px;
+}
+
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -205,6 +251,52 @@
   letter-spacing: -1px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.collection-progress-section {
+  margin: -5px 0 20px;
+  padding-inline: 18px;
+}
+
+.collection-progress-heading,
+.collection-progress-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.collection-progress-heading {
+  color: #53636e;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.collection-progress-heading strong {
+  color: #237b5c;
+  font-variant-numeric: tabular-nums;
+}
+
+.collection-progress-copy {
+  margin-top: 5px;
+  color: #78868e;
+  font-size: 10px;
+}
+
+.collection-progress {
+  overflow: hidden;
+  height: 7px;
+  margin-top: 7px;
+  border-radius: 999px;
+  background: #eaf0ed;
+}
+
+.collection-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #2b9a70;
+  transition: width 250ms ease;
 }
 
 .summary-caption {
@@ -304,7 +396,7 @@ thead {
 }
 
 th {
-  width: 25%;
+  width: 33.333%;
   height: 38px;
   padding: 0 12px;
   color: #87939b;
@@ -318,19 +410,25 @@ td:first-child {
 }
 
 th:nth-child(3),
-td:nth-child(3),
-th:nth-child(4),
-td:nth-child(4) {
+td:nth-child(3) {
   padding-inline: 22px;
 }
 
-td {
+table.table--treasurer th {
   width: 25%;
+}
+
+td {
+  width: 33.333%;
   height: 68px;
   padding: 8px 12px;
   border-bottom: 1px solid #f0f2f3;
   color: #586671;
   font-size: 13px;
+}
+
+table.table--treasurer td {
+  width: 25%;
 }
 
 tbody tr:last-child td {
@@ -394,6 +492,52 @@ tbody tr:last-child td {
   font-weight: 620;
 }
 
+.action-cell {
+  text-align: center;
+}
+
+.mark-paid-button,
+.mark-unpaid-button {
+  padding: 7px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.mark-paid-button {
+  border: 1px solid #cfe7d9;
+  color: #237b5c;
+  background: #f2faf5;
+}
+
+.mark-unpaid-button {
+  border: 1px solid #ecd8d4;
+  color: #994c42;
+  background: #fff8f6;
+}
+
+.mark-paid-button:hover:not(:disabled) {
+  border-color: #9dcdb1;
+  background: #e8f5ed;
+}
+
+.mark-unpaid-button:hover:not(:disabled) {
+  border-color: #d7b8b2;
+  background: #fbefec;
+}
+
+.mark-paid-button:disabled,
+.mark-unpaid-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.action-placeholder {
+  color: #9aa4aa;
+}
+
 .table-message {
   height: 118px;
   color: #829099;
@@ -447,6 +591,10 @@ tbody tr:last-child td {
     margin-bottom: 24px;
   }
 
+  .dashboard-header-actions {
+    gap: 10px;
+  }
+
   .brand {
     gap: 8px;
     padding: 0;
@@ -480,6 +628,10 @@ tbody tr:last-child td {
 
   .summary-card {
     padding: 13px 15px;
+  }
+
+  .collection-progress-section {
+    padding-inline: 15px;
   }
 
   .summary-value {

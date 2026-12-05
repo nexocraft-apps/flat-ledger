@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "flat-ledger-c07ba"
+    "default": "flat-ledger-dev",
+    "dev": "flat-ledger-dev",
+    "prod": "flat-ledger-c07ba"
   }
 }

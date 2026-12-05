@@ -8,6 +8,7 @@ export interface Payment {
   flatId?: string;
   flatNumber: string;
   amount: number;
+  // Retained for reading older records; new payments no longer store this field.
   transactionDate?: string;
   isPublic?: boolean;
   createdAt?: Timestamp;

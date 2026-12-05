@@ -17,7 +17,6 @@ export interface PaymentEntry {
   flatId: string;
   flatNumber: string;
   amount: number;
-  transactionDate: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -89,6 +88,43 @@ export class PaymentsService {
 
     return paymentRef.id;
   }
+
+  async removePayment(payment: Payment, treasurerUid: string): Promise<void> {
+    if (!treasurerUid.trim()) {
+      throw new Error('An active treasurer is required to remove a payment.');
+    }
+    if (!payment.id || !payment.monthKey || !payment.flatNumber) {
+      throw new Error('The selected payment is missing identifying information.');
+    }
+
+    const paymentRef = doc(this.firestore, 'payments', payment.id);
+    const treasurerRef = doc(this.firestore, 'treasurers', treasurerUid);
+    await runTransaction(this.firestore, async (transaction) => {
+      const [treasurerSnapshot, paymentSnapshot] = await Promise.all([
+        transaction.get(treasurerRef),
+        transaction.get(paymentRef),
+      ]);
+
+      if (!treasurerSnapshot.exists() || treasurerSnapshot.data()['isActive'] !== true) {
+        throw new Error('An active treasurer is required to remove a payment.');
+      }
+      if (!paymentSnapshot.exists()) {
+        throw new Error('This payment no longer exists. Refresh the ledger and try again.');
+      }
+
+      const currentPayment = paymentSnapshot.data();
+      if (
+        currentPayment['isPublic'] !== true ||
+        currentPayment['monthKey'] !== payment.monthKey ||
+        currentPayment['flatNumber'] !== payment.flatNumber ||
+        (payment.flatId && currentPayment['flatId'] !== payment.flatId)
+      ) {
+        throw new Error('This payment has changed. Refresh the ledger and try again.');
+      }
+
+      transaction.delete(paymentRef);
+    });
+  }
 }
 
 export function isPaymentRecorded(payment: Payment | null | undefined): boolean {
@@ -112,23 +148,6 @@ function validatePaymentEntry(entry: PaymentEntry): void {
   if (!Number.isFinite(entry.amount) || entry.amount <= 0) {
     throw new Error('Enter an amount greater than zero.');
   }
-  if (!isValidTransactionDate(entry.transactionDate)) {
-    throw new Error('Enter a valid transaction date.');
-  }
-}
-
-function isValidTransactionDate(value: string): boolean {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) {
-    return false;
-  }
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-  );
 }
 
 function paymentDocumentId(monthKey: string, flatId: string): string {

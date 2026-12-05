@@ -11,7 +11,28 @@
           </span>
           <span>FlatLedger</span>
         </a>
-        <a class="treasurer-link" routerLink="/sign-in">Treasurer sign in</a>
+        @if (isActiveTreasurer()) {
+          <div class="dashboard-header-actions">
+            <button
+              class="export-pdf-button"
+              type="button"
+              [disabled]="loading() || paymentsLoading() || !ledgerReady() || exportingPdf()"
+              (click)="exportPdf()"
+            >
+              {{ exportingPdf() ? 'Preparing PDF…' : 'Export PDF' }}
+            </button>
+            <button
+              class="treasurer-link"
+              type="button"
+              [disabled]="signingOut()"
+              (click)="signOut()"
+            >
+              {{ signingOut() ? 'Signing out…' : 'Sign out' }}
+            </button>
+          </div>
+        } @else {
+          <a class="treasurer-link" routerLink="/sign-in">Treasurer sign in</a>
+        }
       </header>
 
       <section class="page-heading">
@@ -43,6 +64,9 @@
           {{ errorMessage() }}
         </div>
       }
+      @if (successMessage()) {
+        <div class="success-banner" role="status">{{ successMessage() }}</div>
+      }
 
       <section class="summary-grid" aria-label="Monthly payment summary">
         <article class="summary-card summary-card--collected">
@@ -61,10 +85,10 @@
             <strong class="summary-value">{{
               totalCollected() | currency: 'INR' : 'symbol' : '1.0-0'
             }}</strong>
+            <span class="summary-caption">
+              {{ paidCount() }} of {{ rows().length }} active flats paid
+            </span>
           }
-          <span class="summary-caption">
-            {{ paidCount() }} {{ paidCount() === 1 ? 'flat has' : 'flats have' }} paid
-          </span>
         </article>
 
         <article class="summary-card summary-card--due">
@@ -89,6 +113,29 @@
           </span>
         </article>
       </section>
+
+      @if (!loading() && !paymentsLoading() && ledgerReady()) {
+        <section class="collection-progress-section" aria-label="Monthly collection progress">
+          <div class="collection-progress-heading">
+            <span>Collection progress</span>
+            <strong>{{ collectionProgress() }}%</strong>
+          </div>
+          <div class="collection-progress-copy">
+            <span> {{ totalCollected() | currency: 'INR' : 'symbol' : '1.0-0' }} collected </span>
+            <span> {{ totalExpected() | currency: 'INR' : 'symbol' : '1.0-0' }} expected </span>
+          </div>
+          <div
+            class="collection-progress"
+            role="progressbar"
+            aria-label="Monthly collection progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="collectionProgress()"
+          >
+            <span [style.width.%]="collectionProgress()"></span>
+          </div>
+        </section>
+      }
 
       <section class="ledger-panel" aria-labelledby="ledger-heading">
         <div class="ledger-heading">
@@ -117,32 +164,40 @@
         </div>
 
         <div class="table-scroll">
-          <table>
+          <table [class.table--treasurer]="isActiveTreasurer()">
             <thead>
               <tr>
                 <th scope="col">Flat</th>
                 <th scope="col">Status</th>
                 <th scope="col" class="numeric-cell">Amount</th>
-                <th scope="col">Transaction date</th>
+                @if (isActiveTreasurer()) {
+                  <th scope="col" class="action-cell">Action</th>
+                }
               </tr>
             </thead>
             <tbody>
               @if (loading() || paymentsLoading()) {
                 <tr>
-                  <td class="table-message" colspan="4">
+                  <td class="table-message" [attr.colspan]="isActiveTreasurer() ? 4 : 3">
                     <span class="loading-indicator"></span>
                     Loading {{ selectedMonth()?.label || 'monthly' }} ledger…
                   </td>
                 </tr>
               } @else if (!ledgerReady()) {
                 <tr>
-                  <td class="table-message empty-message" colspan="4">
+                  <td
+                    class="table-message empty-message"
+                    [attr.colspan]="isActiveTreasurer() ? 4 : 3"
+                  >
                     The ledger is unavailable. Refresh the page to try again.
                   </td>
                 </tr>
               } @else if (visibleRows().length === 0) {
                 <tr>
-                  <td class="table-message empty-message" colspan="4">
+                  <td
+                    class="table-message empty-message"
+                    [attr.colspan]="isActiveTreasurer() ? 4 : 3"
+                  >
                     @if (searchTerm()) {
                       No flats match “{{ searchTerm() }}”.
                     } @else if (months().length === 0) {
@@ -176,7 +231,35 @@
                     <td class="numeric-cell amount-cell">
                       {{ row.amount | currency: 'INR' : 'symbol' : '1.0-0' }}
                     </td>
-                    <td>{{ row.payment?.transactionDate || '—' }}</td>
+                    @if (isActiveTreasurer()) {
+                      <td class="action-cell">
+                        @if (!row.payment && selectedMonth()?.status === 'open') {
+                          <button
+                            class="mark-paid-button"
+                            type="button"
+                            [disabled]="!!savingFlatId()"
+                            (click)="markPaid(row)"
+                          >
+                            {{ savingFlatId() === row.flat.id ? 'Saving…' : 'Mark paid' }}
+                          </button>
+                        } @else if (row.payment) {
+                          <button
+                            class="mark-unpaid-button"
+                            type="button"
+                            [disabled]="!!savingFlatId()"
+                            (click)="markUnpaid(row)"
+                          >
+                            {{
+                              savingFlatId() === (row.flat.id || row.payment.id)
+                                ? 'Removing…'
+                                : 'Mark unpaid'
+                            }}
+                          </button>
+                        } @else {
+                          <span class="action-placeholder">—</span>
+                        }
+                      </td>
+                    }
                   </tr>
                 }
               }

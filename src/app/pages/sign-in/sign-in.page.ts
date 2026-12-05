@@ -21,13 +21,9 @@ export class SignInPage implements OnInit {
   ngOnInit(): void {
     const reason = this.route.snapshot.queryParamMap.get('reason');
     if (reason === 'inactive') {
-      this.errorMessage.set(
-        'This treasurer account is inactive. Contact the account owner.',
-      );
+      this.errorMessage.set('This treasurer account is inactive. Contact the account owner.');
     } else if (reason === 'treasurer-required') {
-      this.errorMessage.set(
-        'This Google account is not authorized to use treasurer tools.',
-      );
+      this.errorMessage.set('This Google account is not authorized to use treasurer tools.');
     }
 
     void this.redirectIfAlreadySignedIn();
@@ -59,18 +55,14 @@ export class SignInPage implements OnInit {
     }
     if (!state.treasurer) {
       await this.authService.signOut();
-      throw new SignInFlowError(
-        'This Google account is not authorized to use treasurer tools.',
-      );
+      throw new SignInFlowError('This Google account is not authorized to use treasurer tools.');
     }
     if (!state.treasurer.isActive) {
       await this.authService.signOut();
-      throw new SignInFlowError(
-        'This treasurer account is inactive. Contact the account owner.',
-      );
+      throw new SignInFlowError('This treasurer account is inactive. Contact the account owner.');
     }
 
-    await this.router.navigateByUrl('/treasurer');
+    await this.router.navigateByUrl('/');
   }
 
   private async redirectIfAlreadySignedIn(): Promise<void> {
@@ -85,7 +77,7 @@ export class SignInPage implements OnInit {
       return;
     }
     if (state.firebaseUser && state.treasurer?.isActive) {
-      await this.router.navigateByUrl('/treasurer');
+      await this.router.navigateByUrl('/');
     } else if (state.firebaseUser) {
       await this.authService.signOut();
       this.errorMessage.set('This Google account is not authorized to use treasurer tools.');
