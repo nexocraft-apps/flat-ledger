@@ -15,6 +15,7 @@ import {
 } from '../../services/payments.service';
 
 type LedgerStatus = 'Paid' | 'Yet to pay';
+type LedgerStatusFilter = '' | 'Paid' | 'Unpaid';
 
 interface LedgerRow {
   flat: Flat;
@@ -46,6 +47,7 @@ export class MonthlyDashboardPage implements OnInit {
   });
   readonly selectedMonthKey = signal('');
   readonly searchTerm = signal('');
+  readonly statusFilter = signal<LedgerStatusFilter>('');
   readonly loading = signal(true);
   readonly paymentsLoading = signal(false);
   readonly ledgerReady = signal(false);
@@ -86,15 +88,20 @@ export class MonthlyDashboardPage implements OnInit {
   });
   readonly visibleRows = computed(() => {
     const search = this.searchTerm().trim().toLowerCase();
-    if (!search) {
-      return this.rows();
-    }
+    const statusFilter = this.statusFilter();
 
-    return this.rows().filter((row) =>
-      [row.flat.flatNumber, row.status]
-        .filter(Boolean)
-        .some((value) => value?.toLowerCase().includes(search)),
-    );
+    return this.rows().filter((row) => {
+      const matchesStatus =
+        !statusFilter ||
+        (statusFilter === 'Paid' ? row.status === 'Paid' : row.status === 'Yet to pay');
+      const matchesSearch =
+        !search ||
+        [row.flat.flatNumber, row.status]
+          .filter(Boolean)
+          .some((value) => value?.toLowerCase().includes(search));
+
+      return matchesStatus && matchesSearch;
+    });
   });
   readonly totalCollected = computed(() =>
     this.rows()
@@ -171,6 +178,15 @@ export class MonthlyDashboardPage implements OnInit {
     }
   }
 
+  onStatusFilterChange(event: Event): void {
+    if (event.target instanceof HTMLSelectElement) {
+      const value = event.target.value;
+      if (value === '' || value === 'Paid' || value === 'Unpaid') {
+        this.statusFilter.set(value);
+      }
+    }
+  }
+
   statusClass(status: LedgerStatus): string {
     return status.toLowerCase().replaceAll(' ', '-');
   }
@@ -209,44 +225,6 @@ export class MonthlyDashboardPage implements OnInit {
         { ...entry, id: paymentId, isPublic: true },
       ]);
       this.successMessage.set(`Payment recorded for ${row.flat.flatNumber}.`);
-    } catch (error) {
-      this.errorMessage.set(errorMessage(error));
-    } finally {
-      this.savingFlatId.set('');
-    }
-  }
-
-  async markUnpaid(row: LedgerRow): Promise<void> {
-    this.errorMessage.set('');
-    this.successMessage.set('');
-
-    const payment = row.payment;
-    const treasurer = this.authState().treasurer;
-    if (!treasurer?.isActive || !this.authState().firebaseUser || !payment?.id) {
-      this.errorMessage.set('An active treasurer and a recorded payment are required.');
-      return;
-    }
-
-    const month = this.selectedMonth();
-    if (!month || payment.monthKey !== month.monthKey) {
-      this.errorMessage.set('Select the month containing this payment and try again.');
-      return;
-    }
-
-    const confirmed = window.confirm(
-      `Permanently remove the payment for ${row.flat.flatNumber} in ${month.label}?`,
-    );
-    if (!confirmed) {
-      return;
-    }
-
-    this.savingFlatId.set(row.flat.id ?? payment.id);
-    try {
-      await this.paymentsService.removePayment(payment, treasurer.uid);
-      this.payments.update((payments) => payments.filter((item) => item.id !== payment.id));
-      this.successMessage.set(
-        `Payment removed for ${row.flat.flatNumber}. It is now marked unpaid.`,
-      );
     } catch (error) {
       this.errorMessage.set(errorMessage(error));
     } finally {

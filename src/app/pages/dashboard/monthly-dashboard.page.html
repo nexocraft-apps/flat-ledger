@@ -148,19 +148,31 @@
             </div>
             <p>Active flats and recorded payments for this month.</p>
           </div>
-          <label class="search-box">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <circle cx="8.75" cy="8.75" r="5.75" />
-              <path d="m13 13 4 4" />
-            </svg>
-            <input
-              type="search"
-              placeholder="Search flat or status"
-              aria-label="Search flat or status"
-              [value]="searchTerm()"
-              (input)="onSearchChange($event)"
-            />
-          </label>
+          <div class="ledger-filters">
+            <select
+              class="status-filter"
+              aria-label="Filter by payment status"
+              [value]="statusFilter()"
+              (change)="onStatusFilterChange($event)"
+            >
+              <option value="">Select status</option>
+              <option value="Paid">Paid</option>
+              <option value="Unpaid">Unpaid</option>
+            </select>
+            <label class="search-box">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="8.75" cy="8.75" r="5.75" />
+                <path d="m13 13 4 4" />
+              </svg>
+              <input
+                type="search"
+                placeholder="Search flat or status"
+                aria-label="Search flat or status"
+                [value]="searchTerm()"
+                (input)="onSearchChange($event)"
+              />
+            </label>
+          </div>
         </div>
 
         <div class="table-scroll">
@@ -198,8 +210,14 @@
                     class="table-message empty-message"
                     [attr.colspan]="isActiveTreasurer() ? 4 : 3"
                   >
-                    @if (searchTerm()) {
+                    @if (searchTerm() && statusFilter()) {
+                      No flats match “{{ searchTerm() }}” with {{ statusFilter() }} status.
+                    } @else if (searchTerm()) {
                       No flats match “{{ searchTerm() }}”.
+                    } @else if (statusFilter() === 'Paid') {
+                      No paid flats for this month.
+                    } @else if (statusFilter() === 'Unpaid') {
+                      No unpaid flats for this month.
                     } @else if (months().length === 0) {
                       No billing months have been set up yet.
                     } @else if (!selectedMonthKey()) {
@@ -241,19 +259,6 @@
                             (click)="markPaid(row)"
                           >
                             {{ savingFlatId() === row.flat.id ? 'Saving…' : 'Mark paid' }}
-                          </button>
-                        } @else if (row.payment) {
-                          <button
-                            class="mark-unpaid-button"
-                            type="button"
-                            [disabled]="!!savingFlatId()"
-                            (click)="markUnpaid(row)"
-                          >
-                            {{
-                              savingFlatId() === (row.flat.id || row.payment.id)
-                                ? 'Removing…'
-                                : 'Mark unpaid'
-                            }}
                           </button>
                         } @else {
                           <span class="action-placeholder">—</span>
