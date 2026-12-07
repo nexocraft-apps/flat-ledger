@@ -88,43 +88,6 @@ export class PaymentsService {
 
     return paymentRef.id;
   }
-
-  async removePayment(payment: Payment, treasurerUid: string): Promise<void> {
-    if (!treasurerUid.trim()) {
-      throw new Error('An active treasurer is required to remove a payment.');
-    }
-    if (!payment.id || !payment.monthKey || !payment.flatNumber) {
-      throw new Error('The selected payment is missing identifying information.');
-    }
-
-    const paymentRef = doc(this.firestore, 'payments', payment.id);
-    const treasurerRef = doc(this.firestore, 'treasurers', treasurerUid);
-    await runTransaction(this.firestore, async (transaction) => {
-      const [treasurerSnapshot, paymentSnapshot] = await Promise.all([
-        transaction.get(treasurerRef),
-        transaction.get(paymentRef),
-      ]);
-
-      if (!treasurerSnapshot.exists() || treasurerSnapshot.data()['isActive'] !== true) {
-        throw new Error('An active treasurer is required to remove a payment.');
-      }
-      if (!paymentSnapshot.exists()) {
-        throw new Error('This payment no longer exists. Refresh the ledger and try again.');
-      }
-
-      const currentPayment = paymentSnapshot.data();
-      if (
-        currentPayment['isPublic'] !== true ||
-        currentPayment['monthKey'] !== payment.monthKey ||
-        currentPayment['flatNumber'] !== payment.flatNumber ||
-        (payment.flatId && currentPayment['flatId'] !== payment.flatId)
-      ) {
-        throw new Error('This payment has changed. Refresh the ledger and try again.');
-      }
-
-      transaction.delete(paymentRef);
-    });
-  }
 }
 
 export function isPaymentRecorded(payment: Payment | null | undefined): boolean {

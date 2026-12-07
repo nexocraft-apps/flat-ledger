@@ -346,15 +346,32 @@
   font-weight: 650;
 }
 
+.ledger-filters {
+  display: flex;
+  width: min(390px, 45%);
+  gap: 8px;
+}
+
+.status-filter,
+.search-box {
+  height: 35px;
+  border: 1px solid #e6ebed;
+  border-radius: 7px;
+}
+
+.status-filter {
+  flex: 0 0 125px;
+  font: inherit;
+  font-size: 10px;
+}
+
 .search-box {
   display: flex;
-  width: min(245px, 40%);
-  height: 35px;
+  min-width: 0;
+  flex: 1;
   align-items: center;
   gap: 8px;
   padding: 0 10px;
-  border: 1px solid #e6ebed;
-  border-radius: 7px;
   color: #98a3aa;
 }
 
@@ -496,8 +513,7 @@ tbody tr:last-child td {
   text-align: center;
 }
 
-.mark-paid-button,
-.mark-unpaid-button {
+.mark-paid-button {
   padding: 7px 12px;
   border-radius: 7px;
   cursor: pointer;
@@ -512,24 +528,12 @@ tbody tr:last-child td {
   background: #f2faf5;
 }
 
-.mark-unpaid-button {
-  border: 1px solid #ecd8d4;
-  color: #994c42;
-  background: #fff8f6;
-}
-
 .mark-paid-button:hover:not(:disabled) {
   border-color: #9dcdb1;
   background: #e8f5ed;
 }
 
-.mark-unpaid-button:hover:not(:disabled) {
-  border-color: #d7b8b2;
-  background: #fbefec;
-}
-
-.mark-paid-button:disabled,
-.mark-unpaid-button:disabled {
+.mark-paid-button:disabled {
   cursor: wait;
   opacity: 0.65;
 }
@@ -645,7 +649,7 @@ tbody tr:last-child td {
     padding: 16px;
   }
 
-  .search-box {
+  .ledger-filters {
     width: 100%;
   }
 

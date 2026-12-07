@@ -103,9 +103,9 @@ records are not migrated automatically. Clean approved records of old private fi
 `isPublic: true` if they should appear in the ledger. Keep other legacy records private and review
 them before creating new payments for those flats.
 
-Treasurers can use **Mark unpaid** on a paid flat to permanently delete that month's payment
-record. The dashboard asks for confirmation first; this action does not preserve an audit history.
-Authorized treasurers can also export the selected month's complete active-flat ledger as a PDF.
+Paid flats show a dash in the dashboard's action column; there is no in-app action to remove a
+recorded payment. Authorized treasurers can also export the selected month's complete active-flat
+ledger as a PDF.
 
 Before deploying, copy [firestore.rules](./firestore.rules) into the Firebase Console's Firestore
 Rules editor and publish them. These rules allow public reads only for documents marked
